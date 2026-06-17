@@ -1,0 +1,9 @@
+.gradle/
+build/
+jarcheck/
+META-INF/
+offlinepass.mixins.json
+offlinepass.refmap.json
+
+*.class
+*.log
