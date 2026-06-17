@@ -3,7 +3,6 @@ package dev.offlinepass;
 import dev.offlinepass.config.OfflinePassConfig;
 import dev.offlinepass.session.ForcedOfflineNames;
 import dev.offlinepass.session.PremiumStatusCache;
-import dev.offlinepass.session.ProtectedNames;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
@@ -17,7 +16,6 @@ public final class OfflinePassMod {
         OfflinePassConfig.load();
         ForcedOfflineNames.load();
         PremiumStatusCache.load();
-        ProtectedNames.load();
         LOGGER.info("OfflinePass loaded");
     }
 }

@@ -9,7 +9,6 @@ import dev.offlinepass.session.LoginRegistry;
 import dev.offlinepass.session.MojangProfileLookup;
 import dev.offlinepass.session.PremiumStatus;
 import dev.offlinepass.session.PremiumStatusCache;
-import dev.offlinepass.session.ProtectedNames;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
@@ -77,11 +76,6 @@ public abstract class AllowOfflineLoginMixin {
             return;
         }
 
-        if (ProtectedNames.isProtected(username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass lets protected name {} continue with online authentication", username);
-            return;
-        }
-
         PremiumStatus status = PremiumStatusCache.get(username);
         if (status == PremiumStatus.UNKNOWN) {
             try {
@@ -125,7 +119,6 @@ public abstract class AllowOfflineLoginMixin {
 
         LoginRegistry.mark(username, gameProfile.getId(), LoginKind.ONLINE);
         PremiumStatusCache.set(username, PremiumStatus.PREMIUM);
-        ProtectedNames.protect(username);
 
         ServerPlayer existing = server.getPlayerList().getPlayerByName(username);
         if (existing != null && LoginRegistry.get(existing.getUUID()) == LoginKind.OFFLINE) {
@@ -156,12 +149,6 @@ public abstract class AllowOfflineLoginMixin {
 
         if (!ForcedOfflineNames.contains(username) && PremiumStatusCache.get(username) == PremiumStatus.PREMIUM) {
             OFFLINEPASS_LOGGER.info("OfflinePass denied offline login for {} because Mojang API marks this as a premium name", username);
-            return;
-        }
-
-        if (ProtectedNames.isProtected(username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass denied offline login for {} because this name has authenticated online before", username);
-            offlinepass$deny(Component.literal("OfflinePass: 该用户名已经有正版账号登录记录，禁止同名离线账号登录。"), ci);
             return;
         }
 
