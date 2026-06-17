@@ -5,10 +5,6 @@ import com.mojang.logging.LogUtils;
 import dev.offlinepass.config.OfflinePassConfig;
 import dev.offlinepass.session.LoginKind;
 import dev.offlinepass.session.LoginRegistry;
-import dev.offlinepass.session.MojangProfileLookup;
-import dev.offlinepass.session.OfflineNameAllowlist;
-import dev.offlinepass.session.PremiumStatus;
-import dev.offlinepass.session.PremiumStatusCache;
 import dev.offlinepass.session.ProtectedNames;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -26,7 +22,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.lang.reflect.Field;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
@@ -52,66 +47,6 @@ public abstract class AllowOfflineLoginMixin {
         OFFLINEPASS_LOGGER.info("OfflinePass saw hello from {}", offlinepass$username);
     }
 
-    @Inject(
-            method = "handleHello(Lnet/minecraft/network/protocol/login/ServerboundHelloPacket;)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;usesAuthentication()Z"),
-            cancellable = true
-    )
-    private void offlinepass$maybeAllowOfflineHello(ServerboundHelloPacket packet, CallbackInfo ci) {
-        if (server == null || !server.usesAuthentication()) {
-            return;
-        }
-
-        String username = packet.name();
-        if (!OfflinePassConfig.shouldPass(offlinepass$username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass denied hello fallback for {} because this offline username is not allowed", offlinepass$username);
-            offlinepass$deny(Component.literal("OfflinePass: 该离线用户名未被允许登录。"), ci);
-            return;
-        }
-
-        if (ProtectedNames.isProtected(username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass lets protected name {} continue with online authentication", username);
-            return;
-        }
-
-        if (OfflineNameAllowlist.contains(username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass allows cached offline use of premium-looking name {}", username);
-            if (offlinepass$acceptOffline(username)) {
-                ci.cancel();
-            }
-            return;
-        }
-
-        PremiumStatus status = PremiumStatusCache.get(username);
-        if (status == PremiumStatus.UNKNOWN) {
-            try {
-                status = MojangProfileLookup.lookup(username);
-                if (status != PremiumStatus.UNKNOWN) {
-                    PremiumStatusCache.set(username, status);
-                }
-            } catch (IOException e) {
-                OFFLINEPASS_LOGGER.warn("OfflinePass could not query Mojang profile status for {}; continuing with online authentication", username, e);
-                return;
-            }
-        }
-
-        if (status == PremiumStatus.PREMIUM) {
-            OFFLINEPASS_LOGGER.info("OfflinePass detected premium name {}; trying online authentication first", username);
-            return;
-        }
-
-        ServerPlayer existing = server.getPlayerList().getPlayerByName(username);
-        if (existing != null && LoginRegistry.get(existing.getUUID()) == LoginKind.ONLINE) {
-            OFFLINEPASS_LOGGER.info("OfflinePass denied hello fallback for {} because an online session is already present", username);
-            offlinepass$deny(Component.literal("OfflinePass: 同名正版账号当前在线，禁止离线账号登录。"), ci);
-            return;
-        }
-
-        if (offlinepass$acceptOffline(username)) {
-            ci.cancel();
-        }
-    }
-
     @Inject(method = "handleAcceptedLogin", at = @At("HEAD"))
     private void offlinepass$preferOnlineIdentity(CallbackInfo ci) {
         if (gameProfile == null || gameProfile.getId() == null) {
@@ -124,7 +59,6 @@ public abstract class AllowOfflineLoginMixin {
         }
 
         LoginRegistry.mark(username, gameProfile.getId(), LoginKind.ONLINE);
-        PremiumStatusCache.set(username, PremiumStatus.PREMIUM);
         ProtectedNames.protect(username);
 
         ServerPlayer existing = server.getPlayerList().getPlayerByName(username);
@@ -149,7 +83,7 @@ public abstract class AllowOfflineLoginMixin {
 
         String username = gameProfile != null ? gameProfile.getName() : offlinepass$username;
         if (!OfflinePassConfig.shouldPass(username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass ignored failed login for {}", username);
+            OFFLINEPASS_LOGGER.info("OfflinePass denied offline fallback for {} because this offline username is not allowed", username);
             offlinepass$deny(Component.literal("OfflinePass: 该离线用户名未被允许登录。"), ci);
             return;
         }
@@ -204,12 +138,6 @@ public abstract class AllowOfflineLoginMixin {
     @Inject(method = "onDisconnect", at = @At("HEAD"))
     private void offlinepass$logDisconnect(Component reason, CallbackInfo ci) {
         OFFLINEPASS_LOGGER.info("OfflinePass saw final disconnect for {}: {}", gameProfile, reason == null ? "" : reason.getString());
-        if (gameProfile != null && gameProfile.getId() == null && gameProfile.getName() != null
-                && !ProtectedNames.isProtected(gameProfile.getName())
-                && PremiumStatusCache.get(gameProfile.getName()) == PremiumStatus.PREMIUM) {
-            OfflineNameAllowlist.add(gameProfile.getName());
-            OFFLINEPASS_LOGGER.info("OfflinePass recorded {} for offline fallback on the next login attempt", gameProfile.getName());
-        }
     }
 
     private void offlinepass$deny(Component reason, CallbackInfo ci) {

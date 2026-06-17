@@ -1,8 +1,10 @@
 # Offline Pass Forge
 
-Minimal Forge 1.20.1 server mod that attempts to let offline clients continue through login while `online-mode=true`.
+Minimal Forge 1.20.1 server mod that lets offline clients continue through login while `online-mode=true`.
 
-This project intentionally does not include EasyAuth's registration, login commands, database, UUID migration, permissions integration, or duplicate-name protection.
+All players first go through the normal online-mode session check. If that check succeeds, the player keeps the authenticated premium profile. If it fails, Offline Pass can replace the failed session with an offline UUID profile and then returns the connection to Forge's normal login negotiation.
+
+This project intentionally does not include EasyAuth's registration, login commands, database, UUID migration, permissions integration, or password-based account protection.
 
 ## Build
 
