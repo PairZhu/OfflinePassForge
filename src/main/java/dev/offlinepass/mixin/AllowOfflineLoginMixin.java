@@ -2,7 +2,6 @@ package dev.offlinepass.mixin;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
-import dev.offlinepass.config.OfflinePassConfig;
 import dev.offlinepass.session.ForcedOfflineNames;
 import dev.offlinepass.session.LoginKind;
 import dev.offlinepass.session.LoginRegistry;
@@ -62,12 +61,6 @@ public abstract class AllowOfflineLoginMixin {
         }
 
         String username = packet.name();
-        if (!OfflinePassConfig.shouldPass(username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass denied hello fallback for {} because this offline username is not allowed", username);
-            offlinepass$deny(Component.translatable("message.offlinepass.denied.username_not_allowed"), ci);
-            return;
-        }
-
         if (ForcedOfflineNames.contains(username)) {
             OFFLINEPASS_LOGGER.info("OfflinePass forces {} to use offline identity", username);
             if (offlinepass$acceptOffline(username)) {
@@ -141,12 +134,6 @@ public abstract class AllowOfflineLoginMixin {
         }
 
         String username = gameProfile != null ? gameProfile.getName() : offlinepass$username;
-        if (!OfflinePassConfig.shouldPass(username)) {
-            OFFLINEPASS_LOGGER.info("OfflinePass denied offline fallback for {} because this offline username is not allowed", username);
-            offlinepass$deny(Component.translatable("message.offlinepass.denied.username_not_allowed"), ci);
-            return;
-        }
-
         if (!ForcedOfflineNames.contains(username) && PremiumStatusCache.get(username) == PremiumStatus.PREMIUM) {
             OFFLINEPASS_LOGGER.info("OfflinePass denied offline login for {} because Mojang API marks this as a premium name", username);
             return;
@@ -186,9 +173,7 @@ public abstract class AllowOfflineLoginMixin {
 
         LoginRegistry.mark(username, uuid, LoginKind.OFFLINE);
 
-        if (OfflinePassConfig.logAllowedPlayers()) {
-            OFFLINEPASS_LOGGER.info("OfflinePass allowed {} ({}) through online-mode auth and entered Forge negotiation", username, uuid);
-        }
+        OFFLINEPASS_LOGGER.info("OfflinePass allowed {} ({}) through online-mode auth and entered Forge negotiation", username, uuid);
 
         return true;
     }

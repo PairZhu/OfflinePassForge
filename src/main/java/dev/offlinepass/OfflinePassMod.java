@@ -1,6 +1,5 @@
 package dev.offlinepass;
 
-import dev.offlinepass.config.OfflinePassConfig;
 import dev.offlinepass.session.ForcedOfflineNames;
 import dev.offlinepass.session.PremiumStatusCache;
 import com.mojang.logging.LogUtils;
@@ -13,7 +12,6 @@ public final class OfflinePassMod {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public OfflinePassMod() {
-        OfflinePassConfig.load();
         ForcedOfflineNames.load();
         PremiumStatusCache.load();
         LOGGER.info("OfflinePass loaded");
