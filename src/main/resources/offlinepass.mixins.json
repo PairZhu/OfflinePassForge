@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.offlinepass.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "offlinepass.refmap.json",
+  "mixins": [
+    "AllowOfflineLoginMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

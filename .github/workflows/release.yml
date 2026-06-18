@@ -47,9 +47,14 @@ jobs:
       - name: Verify release jar contents
         shell: bash
         run: |
-          jar tf "build/libs/${{ steps.meta.outputs.artifact_name }}" | grep -F 'META-INF/mods.toml'
-          jar tf "build/libs/${{ steps.meta.outputs.artifact_name }}" | grep -F 'assets/offlinepass/lang/en_us.json'
-          jar tf "build/libs/${{ steps.meta.outputs.artifact_name }}" | grep -F 'assets/offlinepass/lang/zh_cn.json'
+          release_jar="build/libs/${{ steps.meta.outputs.artifact_name }}"
+          test -f "$release_jar"
+          ls -la build/libs
+          jar tf "$release_jar" > jar-contents.txt
+          grep -F 'META-INF/mods.toml' jar-contents.txt
+          grep -F 'offlinepass.mixins.json' jar-contents.txt
+          grep -F 'assets/offlinepass/lang/en_us.json' jar-contents.txt
+          grep -F 'assets/offlinepass/lang/zh_cn.json' jar-contents.txt
 
       - name: Build changelog
         id: changelog
