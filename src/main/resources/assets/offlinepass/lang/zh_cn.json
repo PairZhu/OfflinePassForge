@@ -1,0 +1,14 @@
+{
+  "message.offlinepass.login.online": "OfflinePass: 你当前以正版身份登录。",
+  "message.offlinepass.login.offline": "OfflinePass: 你当前以离线身份登录。",
+  "message.offlinepass.denied.username_not_allowed": "OfflinePass: 该离线用户名未被允许登录。",
+  "message.offlinepass.denied.online_session_present": "OfflinePass: 同名正版账号当前在线，禁止离线账号登录。",
+  "message.offlinepass.disconnect.premium_replaced_offline": "正版账号 %s 已登录，同名离线会话已断开。",
+  "command.offlinepass.forced_offline.added": "OfflinePass: 已强制 %s 使用离线身份。",
+  "command.offlinepass.forced_offline.already_added": "OfflinePass: %s 已经在强制离线名单中。",
+  "command.offlinepass.forced_offline.removed": "OfflinePass: 已取消 %s 的强制离线身份。",
+  "command.offlinepass.forced_offline.not_found": "OfflinePass: %s 不在强制离线名单中。",
+  "command.offlinepass.forced_offline.list.empty": "OfflinePass: 强制离线名单为空。",
+  "command.offlinepass.forced_offline.list.entries": "OfflinePass: 强制离线名单: %s",
+  "command.offlinepass.forced_offline.reloaded": "OfflinePass: 已重新加载强制离线名单。"
+}

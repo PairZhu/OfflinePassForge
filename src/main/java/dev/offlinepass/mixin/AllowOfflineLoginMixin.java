@@ -64,7 +64,7 @@ public abstract class AllowOfflineLoginMixin {
         String username = packet.name();
         if (!OfflinePassConfig.shouldPass(username)) {
             OFFLINEPASS_LOGGER.info("OfflinePass denied hello fallback for {} because this offline username is not allowed", username);
-            offlinepass$deny(Component.literal("OfflinePass: 该离线用户名未被允许登录。"), ci);
+            offlinepass$deny(Component.translatable("message.offlinepass.denied.username_not_allowed"), ci);
             return;
         }
 
@@ -97,7 +97,7 @@ public abstract class AllowOfflineLoginMixin {
         ServerPlayer existing = server.getPlayerList().getPlayerByName(username);
         if (existing != null && LoginRegistry.get(existing.getUUID()) == LoginKind.ONLINE) {
             OFFLINEPASS_LOGGER.info("OfflinePass denied hello fallback for {} because an online session is already present", username);
-            offlinepass$deny(Component.literal("OfflinePass: 同名正版账号当前在线，禁止离线账号登录。"), ci);
+            offlinepass$deny(Component.translatable("message.offlinepass.denied.online_session_present"), ci);
             return;
         }
 
@@ -122,7 +122,7 @@ public abstract class AllowOfflineLoginMixin {
 
         ServerPlayer existing = server.getPlayerList().getPlayerByName(username);
         if (existing != null && LoginRegistry.get(existing.getUUID()) == LoginKind.OFFLINE) {
-            existing.connection.disconnect(Component.literal("正版账号 " + username + " 已登录，同名离线会话已断开。"));
+            existing.connection.disconnect(Component.translatable("message.offlinepass.disconnect.premium_replaced_offline", username));
         }
     }
 
@@ -143,7 +143,7 @@ public abstract class AllowOfflineLoginMixin {
         String username = gameProfile != null ? gameProfile.getName() : offlinepass$username;
         if (!OfflinePassConfig.shouldPass(username)) {
             OFFLINEPASS_LOGGER.info("OfflinePass denied offline fallback for {} because this offline username is not allowed", username);
-            offlinepass$deny(Component.literal("OfflinePass: 该离线用户名未被允许登录。"), ci);
+            offlinepass$deny(Component.translatable("message.offlinepass.denied.username_not_allowed"), ci);
             return;
         }
 
@@ -155,7 +155,7 @@ public abstract class AllowOfflineLoginMixin {
         ServerPlayer existing = server.getPlayerList().getPlayerByName(username);
         if (existing != null && LoginRegistry.get(existing.getUUID()) == LoginKind.ONLINE) {
             OFFLINEPASS_LOGGER.info("OfflinePass denied offline login for {} because an online session is already present", username);
-            offlinepass$deny(Component.literal("OfflinePass: 同名正版账号当前在线，禁止离线账号登录。"), ci);
+            offlinepass$deny(Component.translatable("message.offlinepass.denied.online_session_present"), ci);
             return;
         }
 

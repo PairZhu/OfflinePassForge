@@ -37,8 +37,8 @@ public final class OfflinePassCommands {
     private static int add(CommandSourceStack source, String name) {
         boolean added = ForcedOfflineNames.add(name);
         Component message = added
-                ? Component.literal("OfflinePass: 已强制 " + name + " 使用离线身份。")
-                : Component.literal("OfflinePass: " + name + " 已经在强制离线名单中。");
+                ? Component.translatable("command.offlinepass.forced_offline.added", name)
+                : Component.translatable("command.offlinepass.forced_offline.already_added", name);
         source.sendSuccess(() -> message, true);
         return added ? 1 : 0;
     }
@@ -46,22 +46,24 @@ public final class OfflinePassCommands {
     private static int remove(CommandSourceStack source, String name) {
         boolean removed = ForcedOfflineNames.remove(name);
         Component message = removed
-                ? Component.literal("OfflinePass: 已取消 " + name + " 的强制离线身份。")
-                : Component.literal("OfflinePass: " + name + " 不在强制离线名单中。");
+                ? Component.translatable("command.offlinepass.forced_offline.removed", name)
+                : Component.translatable("command.offlinepass.forced_offline.not_found", name);
         source.sendSuccess(() -> message, true);
         return removed ? 1 : 0;
     }
 
     private static int list(CommandSourceStack source) {
         List<String> names = ForcedOfflineNames.list();
-        String text = names.isEmpty() ? "OfflinePass: 强制离线名单为空。" : "OfflinePass: 强制离线名单: " + String.join(", ", names);
-        source.sendSuccess(() -> Component.literal(text), false);
+        Component message = names.isEmpty()
+                ? Component.translatable("command.offlinepass.forced_offline.list.empty")
+                : Component.translatable("command.offlinepass.forced_offline.list.entries", String.join(", ", names));
+        source.sendSuccess(() -> message, false);
         return names.size();
     }
 
     private static int reload(CommandSourceStack source) {
         ForcedOfflineNames.load();
-        source.sendSuccess(() -> Component.literal("OfflinePass: 已重新加载强制离线名单。"), true);
+        source.sendSuccess(() -> Component.translatable("command.offlinepass.forced_offline.reloaded"), true);
         return 1;
     }
 }

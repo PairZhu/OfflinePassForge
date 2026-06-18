@@ -1,0 +1,14 @@
+{
+  "message.offlinepass.login.online": "OfflinePass: You are logged in with a premium account.",
+  "message.offlinepass.login.offline": "OfflinePass: You are logged in with an offline identity.",
+  "message.offlinepass.denied.username_not_allowed": "OfflinePass: This offline username is not allowed.",
+  "message.offlinepass.denied.online_session_present": "OfflinePass: A premium session with the same name is already online. Offline login is denied.",
+  "message.offlinepass.disconnect.premium_replaced_offline": "Premium account %s has logged in. The same-name offline session was disconnected.",
+  "command.offlinepass.forced_offline.added": "OfflinePass: %s will now use an offline identity.",
+  "command.offlinepass.forced_offline.already_added": "OfflinePass: %s is already in the forced-offline list.",
+  "command.offlinepass.forced_offline.removed": "OfflinePass: %s will no longer be forced to use an offline identity.",
+  "command.offlinepass.forced_offline.not_found": "OfflinePass: %s is not in the forced-offline list.",
+  "command.offlinepass.forced_offline.list.empty": "OfflinePass: The forced-offline list is empty.",
+  "command.offlinepass.forced_offline.list.entries": "OfflinePass: Forced-offline names: %s",
+  "command.offlinepass.forced_offline.reloaded": "OfflinePass: Reloaded the forced-offline list."
+}

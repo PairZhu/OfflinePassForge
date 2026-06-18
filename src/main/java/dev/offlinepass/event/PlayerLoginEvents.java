@@ -28,8 +28,8 @@ public final class PlayerLoginEvents {
         }
 
         Component message = kind == LoginKind.ONLINE
-                ? Component.literal("OfflinePass: 你当前以正版身份登录。").withStyle(ChatFormatting.GREEN)
-                : Component.literal("OfflinePass: 你当前以离线身份登录。").withStyle(ChatFormatting.YELLOW);
+                ? Component.translatable("message.offlinepass.login.online").withStyle(ChatFormatting.GREEN)
+                : Component.translatable("message.offlinepass.login.offline").withStyle(ChatFormatting.YELLOW);
         player.sendSystemMessage(message);
     }
 
