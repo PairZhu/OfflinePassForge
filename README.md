@@ -77,6 +77,10 @@ The jar is written to:
 build/libs/offlinepass-0.1.0.jar
 ```
 
+## License
+
+MIT License.
+
 ## Credits
 
 Implementation assistance by Codex.
@@ -161,6 +165,10 @@ jar 输出位置：
 ```text
 build/libs/offlinepass-0.1.0.jar
 ```
+
+## 许可证
+
+MIT License。
 
 ## 鸣谢
 
